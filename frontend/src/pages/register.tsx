@@ -35,7 +35,7 @@ export default function Register({ onRegister, onLoginClick }: Props) {
     setError("");
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setError("Netinkamai pakartotas slaptažodis");
       return;
     }
 
@@ -59,12 +59,12 @@ export default function Register({ onRegister, onLoginClick }: Props) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message ?? "Registration failed");
+        throw new Error(data.message ?? "Registracija nepavyko");
       }
 
       onRegister(data.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : "Nenumatyta klaida");
     } finally {
       setLoading(false);
     }
@@ -74,16 +74,16 @@ export default function Register({ onRegister, onLoginClick }: Props) {
     <main className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl">Create an account</CardTitle>
+          <CardTitle className="text-2xl">Sukurti paskyrą</CardTitle>
           <CardDescription>
-            Start managing your finances with FinTrack
+            Pradėkite tvarkyti savo finansus naudodami FinTrack
           </CardDescription>
         </CardHeader>
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name">Vardas</Label>
               <Input
                 id="name"
                 value={name}
@@ -94,7 +94,7 @@ export default function Register({ onRegister, onLoginClick }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="register-email">Email</Label>
+              <Label htmlFor="register-email">El. Paštas</Label>
               <Input
                 id="register-email"
                 type="email"
@@ -105,7 +105,7 @@ export default function Register({ onRegister, onLoginClick }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="register-password">Password</Label>
+              <Label htmlFor="register-password">Slaptažodis</Label>
               <Input
                 id="register-password"
                 type="password"
@@ -117,7 +117,7 @@ export default function Register({ onRegister, onLoginClick }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirm-password">Confirm password</Label>
+              <Label htmlFor="confirm-password">Patvirtinti slaptažodį</Label>
               <Input
                 id="confirm-password"
                 type="password"
@@ -138,13 +138,13 @@ export default function Register({ onRegister, onLoginClick }: Props) {
             </Button>
 
             <p className="text-center text-sm text-muted-foreground">
-              Already have an account?{" "}
+              Jau turite paskyrą?{" "}
               <button
                 type="button"
                 onClick={onLoginClick}
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
-                Sign in
+                Prisijungti
               </button>
             </p>
           </form>

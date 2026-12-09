@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['message' => 'Method not allowed']);
+    echo json_encode(['message' => 'Metodas neleidžiamas']);
     exit;
 }
 
@@ -15,7 +15,7 @@ $input = json_decode(
 
 if (!is_array($input)) {
     http_response_code(400);
-    echo json_encode(['message' => 'Invalid JSON']);
+    echo json_encode(['message' => 'Neteisingas JSON formatas']);
     exit;
 }
 
@@ -31,7 +31,7 @@ if (
     !is_string($confirmPassword)
 ) {
     http_response_code(422);
-    echo json_encode(['message' => 'Invalid input']);
+    echo json_encode(['message' => 'Neteisingi įvesties duomenys']);
     exit;
 }
 
@@ -49,7 +49,7 @@ if (
 ) {
     http_response_code(422);
     echo json_encode([
-        'message' => 'Check your name, email and passwords'
+        'message' => 'Patikrinkite savo vardo, el. pašto ir slaptažodžio duomenis'
     ]);
     exit;
 }
@@ -82,7 +82,7 @@ try {
     http_response_code(201);
 
     echo json_encode([
-        'message' => 'Registration successful',
+        'message' => 'Registracija sėkminga',
         'user' => [
             'id' => $userId,
             'name' => $name,
@@ -94,7 +94,7 @@ try {
     if ($e->getCode() === '23000') {
         http_response_code(409);
         echo json_encode([
-            'message' => 'Email already registered'
+            'message' => 'El. paštas jau užregistruotas'
         ]);
         exit;
     }
@@ -103,6 +103,6 @@ try {
 
     http_response_code(500);
     echo json_encode([
-        'message' => 'Registration failed'
+        'message' => 'Registracija nepavyko'
     ]);
 }

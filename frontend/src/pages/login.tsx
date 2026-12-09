@@ -19,9 +19,10 @@ type User = {
 
 type Props = {
   onLogin: (user: User) => void;
+  onRegisterClick: () => void;
 };
 
-export default function Login({ onLogin }: Props) {
+export default function Login({ onLogin, onRegisterClick }: Props) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -45,12 +46,15 @@ export default function Login({ onLogin }: Props) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message ?? "Login failed");
+        throw new Error(
+          data.message ??
+            "Prisijungimas nepavyko. Patikrinkite duomenis ir bandykite dar kartą.",
+        );
       }
 
       onLogin(data.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : "Nenumatyta klaida");
     } finally {
       setLoading(false);
     }
@@ -61,13 +65,15 @@ export default function Login({ onLogin }: Props) {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-2xl">FinTrack</CardTitle>
-          <CardDescription>Sign in to manage your finances</CardDescription>
+          <CardDescription>
+            Prisijunkite, kad tvarkytumėte savo finansus
+          </CardDescription>
         </CardHeader>
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">El. Paštas</Label>
               <Input
                 id="email"
                 type="email"
@@ -78,7 +84,7 @@ export default function Login({ onLogin }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Slaptažodis</Label>
               <Input
                 id="password"
                 type="password"
@@ -95,8 +101,18 @@ export default function Login({ onLogin }: Props) {
             )}
 
             <Button className="w-full" disabled={loading} type="submit">
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? "Prisijungiama..." : "Prisijungti"}
             </Button>
+            <p className="text-center text-sm text-muted-foreground">
+              Neturite paskyros?{" "}
+              <button
+                type="button"
+                onClick={onRegisterClick}
+                className="font-medium text-primary hover:underline"
+              >
+                Sukurti paskyrą
+              </button>
+            </p>
           </form>
         </CardContent>
       </Card>

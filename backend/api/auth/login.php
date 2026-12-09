@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['message' => 'Method not allowed']);
+    echo json_encode(['message' => 'Metodas neleidžiamas']);
     exit;
 }
 
@@ -15,7 +15,7 @@ $input = json_decode(
 
 if (!is_array($input)) {
     http_response_code(400);
-    echo json_encode(['message' => 'Invalid JSON']);
+    echo json_encode(['message' => 'Neteisingas JSON formatas']);
     exit;
 }
 
@@ -29,7 +29,7 @@ if (
     $password === ''
 ) {
     http_response_code(422);
-    echo json_encode(['message' => 'Invalid credentials']);
+    echo json_encode(['message' => 'Neteisingi prisijungimo duomenys']);
     exit;
 }
 
@@ -50,7 +50,7 @@ if (
 ) {
     http_response_code(401);
     echo json_encode([
-        'message' => 'Incorrect email or password'
+        'message' => 'Neteisingas el. paštas arba slaptažodis'
     ]);
     exit;
 }

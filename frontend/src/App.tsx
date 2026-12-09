@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import Login from "@/pages/login";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useNavigate,
+} from "react-router";
+import AppLayout from "@/layouts/AppLayout";
+import Dashboard from "@/pages/Dashboard";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
+import Transactions from "@/pages/Transactions";
 
 type User = {
   id: number;
@@ -9,9 +19,22 @@ type User = {
   role: string;
 };
 
+function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <div className="space-y-3">
+      <h1 className="text-3xl font-bold">{title}</h1>
+      <p className="text-muted-foreground">
+        Šio puslapio funkcionalumas dar neįgyvendintas.
+      </p>
+    </div>
+  );
+}
+
 export default function App() {
+  const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     fetch("/api/auth/me", {
@@ -19,6 +42,7 @@ export default function App() {
     })
       .then(async (response) => {
         if (!response.ok) return null;
+
         const data = await response.json();
         return data.user as User;
       })
@@ -27,7 +51,15 @@ export default function App() {
       .finally(() => setLoading(false));
   }, []);
 
+  function handleAuthentication(authenticatedUser: User) {
+    setUser(authenticatedUser);
+    setError("");
+    navigate("/", { replace: true });
+  }
+
   async function logout() {
+    setError("");
+
     try {
       const response = await fetch("/api/auth/logout", {
         method: "POST",
@@ -35,36 +67,84 @@ export default function App() {
       });
 
       if (!response.ok) {
-        throw new Error("Logout failed");
+        throw new Error("Nepavyko atsijungti.");
       }
 
       setUser(null);
+      navigate("/login", { replace: true });
     } catch {
-      alert("Unable to log out. Please try again.");
+      setError("Nepavyko atsijungti. Bandykite dar kartą.");
     }
   }
 
   if (loading) {
-    return <p className="p-8">Loading...</p>;
+    return <p className="p-8">Kraunama...</p>;
   }
 
-  if (!user) {
-    return <Login onLogin={setUser} />;
-  }
+  const isAdmin = user?.role === "administratorius";
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-8">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">FinTrack</h1>
-        <Button variant="outline" onClick={logout}>
-          Logout
-        </Button>
-      </header>
+    <Routes>
+      <Route
+        path="/login"
+        element={
+          user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <Login
+              onLogin={handleAuthentication}
+              onRegisterClick={() => navigate("/register")}
+            />
+          )
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <Register
+              onRegister={handleAuthentication}
+              onLoginClick={() => navigate("/login")}
+            />
+          )
+        }
+      />
 
-      <section className="rounded-xl border p-6">
-        <h2 className="text-xl font-semibold">Welcome, {user.name}!</h2>
-        <p className="text-muted-foreground">Role: {user.role}</p>
-      </section>
-    </main>
+      <Route
+        path="/"
+        element={
+          user ? (
+            <AppLayout user={user} error={error} onLogout={logout} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      >
+        <Route index element={<Dashboard />} />
+        <Route path="transactions" element={<Transactions />} />
+
+        <Route
+          element={
+            isAdmin ? <Outlet /> : <Navigate to="/" replace />
+          }
+        >
+          <Route
+            path="users"
+            element={<PlaceholderPage title="Naudotojų valdymas" />}
+          />
+          <Route
+            path="categories"
+            element={<PlaceholderPage title="Kategorijų valdymas" />}
+          />
+        </Route>
+      </Route>
+
+      <Route
+        path="*"
+        element={<Navigate to={user ? "/" : "/login"} replace />}
+      />
+    </Routes>
   );
 }

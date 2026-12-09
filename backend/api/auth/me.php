@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
-    echo json_encode(['message' => 'Method not allowed']);
+    echo json_encode(['message' => 'Netinkamas metodas']);
     exit;
 }
 
 if (!isset($_SESSION['user_id'])) {
     http_response_code(401);
-    echo json_encode(['message' => 'Unauthenticated']);
+    echo json_encode(['message' => 'Neautorizuotas']);
     exit;
 }
 
@@ -28,7 +28,7 @@ if (!$user) {
     session_destroy();
 
     http_response_code(401);
-    echo json_encode(['message' => 'Unauthenticated']);
+    echo json_encode(['message' => 'Neautorizuotas']);
     exit;
 }
 
