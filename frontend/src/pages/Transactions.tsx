@@ -11,23 +11,24 @@ import {
   deleteTransaction,
   updateTransaction,
 } from "@/services/transactions";
-import type {
-  Transaction,
-  TransactionPayload,
+import {
+  emptyFilters,
+  type Transaction,
+  type TransactionFiltersValue,
+  type TransactionPayload,
 } from "@/types/transaction";
+import TransactionFilters from "@/components/transactions/TransactionFilters";
 
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
 export default function Transactions() {
-  const {
-    transactions,
-    categories,
-    loading,
-    error,
-    refresh,
-  } = useTransactions();
+  const [filters, setFilters] = useState<TransactionFiltersValue>({
+    ...emptyFilters,
+  });
+  const { transactions, categories, loading, error, refresh } =
+    useTransactions(filters);
   const [formOpen, setFormOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | null>(null);
@@ -137,15 +138,22 @@ export default function Transactions() {
           {loading ? (
             <p>Kraunamos operacijos...</p>
           ) : (
-            <TransactionsTable
-              transactions={transactions}
-              onEdit={startEdit}
-              onDelete={(transaction) => {
-                setActionError("");
-                setMessage("");
-                setDeletingTransaction(transaction);
-              }}
-            />
+            <>
+              <TransactionFilters
+                filters={filters}
+                categories={categories}
+                onChange={setFilters}
+              />
+              <TransactionsTable
+                transactions={transactions}
+                onEdit={startEdit}
+                onDelete={(transaction) => {
+                  setActionError("");
+                  setMessage("");
+                  setDeletingTransaction(transaction);
+                }}
+              />
+            </>
           )}
         </CardContent>
       </Card>

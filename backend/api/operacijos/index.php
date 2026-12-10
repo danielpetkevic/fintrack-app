@@ -48,8 +48,8 @@ function validDate(string $value): bool
 if (
     !in_array($type, ['', 'pajamos', 'islaidos'], true)
     || mb_strlen($search) > 255
-    || ($category !== ''
-        && filter_var($category, FILTER_VALIDATE_INT) === false)
+    || !is_string($category)
+    || mb_strlen($category) > 100
     || ($dateFrom !== '' && !validDate($dateFrom))
     || ($dateTo !== '' && !validDate($dateTo))
     || ($dateFrom !== '' && $dateTo !== ''
@@ -89,8 +89,8 @@ if ($type !== '') {
 }
 
 if ($category !== '') {
-    $sql .= ' AND o.kategorijos_id = :category';
-    $params['category'] = (int) $category;
+    $sql .= ' AND k.pavadinimas = :category';
+    $params['category'] = $category;
 }
 
 if ($dateFrom !== '') {

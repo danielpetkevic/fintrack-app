@@ -8,6 +8,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import DatePicker from "@/components/forms/date-picker";
 import type {
   Transaction,
   TransactionCategory,
@@ -59,12 +67,19 @@ export default function TransactionForm({
   onSubmit,
 }: Props) {
   const [form, setForm] = useState(() => initialForm(initialTransaction));
+  const [dateError, setDateError] = useState("");
   const filteredCategories = categories.filter(
     (category) => category.tipas === form.tipas,
   );
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (!form.data) {
+      setDateError("Pasirinkite operacijos datą.");
+      return;
+    }
+
     onSubmit({
       kategorijos_id: Number(form.kategorijos_id),
       suma: form.suma,
@@ -90,45 +105,53 @@ export default function TransactionForm({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="tipas">Operacijos tipas</Label>
-            <select
-              id="tipas"
+            <Select
               value={form.tipas}
-              onChange={(event) => {
-                const tipas = event.target.value as TransactionType;
+              onValueChange={(value) => {
+                if (value !== "pajamos" && value !== "islaidos") return;
+
+                const tipas: TransactionType = value;
                 setForm((current) => ({
                   ...current,
                   tipas,
                   kategorijos_id: 0,
                 }));
               }}
-              className="h-9 w-full rounded-md border bg-background px-3 text-sm"
             >
-              <option value="islaidos">Išlaidos</option>
-              <option value="pajamos">Pajamos</option>
-            </select>
+              <SelectTrigger id="tipas" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="islaidos">Išlaidos</SelectItem>
+                <SelectItem value="pajamos">Pajamos</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="kategorija">Kategorija</Label>
-            <select
-              id="kategorija"
-              value={form.kategorijos_id || ""}
-              onChange={(event) =>
+            <Select
+              value={form.kategorijos_id ? String(form.kategorijos_id) : null}
+              onValueChange={(value) => {
+                if (typeof value !== "string") return;
                 setForm((current) => ({
                   ...current,
-                  kategorijos_id: Number(event.target.value),
-                }))
-              }
+                  kategorijos_id: Number(value),
+                }));
+              }}
               required
-              className="h-9 w-full rounded-md border bg-background px-3 text-sm"
             >
-              <option value="">Pasirinkite kategoriją</option>
-              {filteredCategories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.pavadinimas}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="kategorija" className="w-full">
+                <SelectValue placeholder="Pasirinkite kategoriją" />
+              </SelectTrigger>
+              <SelectContent>
+                {filteredCategories.map((category) => (
+                  <SelectItem key={category.id} value={String(category.id)}>
+                    {category.pavadinimas}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">
@@ -149,15 +172,20 @@ export default function TransactionForm({
 
           <div className="space-y-2">
             <Label htmlFor="data">Data</Label>
-            <Input
+            <DatePicker
               id="data"
-              type="date"
               value={form.data}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, data: event.target.value }))
-              }
+              onChange={(value) => {
+                setDateError("");
+                setForm((current) => ({ ...current, data: value }));
+              }}
               required
             />
+            {dateError && (
+              <p role="alert" className="text-sm text-destructive">
+                {dateError}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">

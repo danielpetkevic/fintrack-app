@@ -6,13 +6,14 @@ import {
 import type {
   Transaction,
   TransactionCategory,
+  TransactionFiltersValue,
 } from "@/types/transaction";
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Nepavyko gauti duomenų.";
 }
 
-export default function useTransactions() {
+export default function useTransactions(filters: TransactionFiltersValue) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<TransactionCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -20,31 +21,27 @@ export default function useTransactions() {
 
   const refresh = useCallback(async () => {
     try {
-      const [nextTransactions, nextCategories] = await Promise.all([
-        getTransactions(),
-        getTransactionCategories(),
-      ]);
+      const nextTransactions = await getTransactions(filters);
+
       setTransactions(nextTransactions);
-      setCategories(nextCategories);
       setError("");
     } catch (caughtError) {
       setError(errorMessage(caughtError));
+    } finally {
+      setLoading(false);
     }
-  }, []);
+  }, [filters]);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function loadInitialData() {
+    async function loadTransactions() {
       try {
-        const [nextTransactions, nextCategories] = await Promise.all([
-          getTransactions(),
-          getTransactionCategories(),
-        ]);
+        const nextTransactions = await getTransactions(filters);
+
         if (cancelled) return;
 
         setTransactions(nextTransactions);
-        setCategories(nextCategories);
         setError("");
       } catch (caughtError) {
         if (!cancelled) {
@@ -57,7 +54,31 @@ export default function useTransactions() {
       }
     }
 
-    void loadInitialData();
+    void loadTransactions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [filters]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCategories() {
+      try {
+        const nextCategories = await getTransactionCategories();
+
+        if (!cancelled) {
+          setCategories(nextCategories);
+        }
+      } catch (caughtError) {
+        if (!cancelled) {
+          setError(errorMessage(caughtError));
+        }
+      }
+    }
+
+    void loadCategories();
 
     return () => {
       cancelled = true;

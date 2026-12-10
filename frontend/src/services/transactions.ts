@@ -1,12 +1,8 @@
 import type {
-  Transaction,
   TransactionCategory,
+  TransactionFiltersValue,
   TransactionPayload,
 } from "@/types/transaction";
-
-interface OperationsResponse {
-  operations: Transaction[];
-}
 
 interface CategoriesResponse {
   categories: TransactionCategory[];
@@ -17,10 +13,7 @@ interface MessageResponse {
   id?: number;
 }
 
-async function request<T>(
-  url: string,
-  options?: RequestInit,
-): Promise<T> {
+async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     credentials: "same-origin",
     ...options,
@@ -42,8 +35,26 @@ async function request<T>(
   return data as T;
 }
 
-export async function getTransactions(): Promise<Transaction[]> {
-  const data = await request<OperationsResponse>("/api/operacijos");
+export async function getTransactions(filters: TransactionFiltersValue) {
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) params.set(key, value);
+  }
+
+  const query = params.toString();
+  const url = `/api/operacijos${query ? `?${query}` : ""}`;
+
+  const response = await fetch(url, {
+    credentials: "same-origin",
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message ?? "Nepavyko gauti operacijų.");
+  }
+
   return data.operations;
 }
 

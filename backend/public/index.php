@@ -20,6 +20,7 @@ $routes = [
     '/auth/logout' => '../api/auth/logout.php',
 
     '/kategorijos' => '../api/kategorijos/index.php',
+    '/suvestine' => '../api/suvestine/index.php',
 ];
 
 if ($path === '/operacijos') {

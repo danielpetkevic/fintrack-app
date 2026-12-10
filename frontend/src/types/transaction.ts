@@ -22,3 +22,19 @@ export interface TransactionPayload {
   data: string;
   aprasymas: string;
 }
+
+export type TransactionFiltersValue = {
+  search: string;
+  type: string;
+  category: string;
+  date_from: string;
+  date_to: string;
+};
+
+export const emptyFilters: TransactionFiltersValue = {
+  search: "",
+  type: "",
+  category: "",
+  date_from: "",
+  date_to: "",
+};
