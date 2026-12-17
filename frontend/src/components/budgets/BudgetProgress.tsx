@@ -14,9 +14,8 @@ export default function BudgetProgress({ title, spent, limit }: Props) {
   const overLimit = limitCents > 0n && spentCents > limitCents;
   const danger = limitCents > 0n && spentCents >= limitCents;
   const warning = limitCents > 0n && spentCents * 100n >= limitCents * 80n;
-  const progressValue = percent === null
-    ? 0
-    : Number(percent > 100n ? 100n : percent);
+  const progressValue =
+    percent === null ? 0 : Number(percent > 100n ? 100n : percent);
   const difference = spentCents - limitCents;
 
   const progressColor = danger

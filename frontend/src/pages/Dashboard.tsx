@@ -7,6 +7,7 @@ import useCategoryExpenses from "@/hooks/useCategoryExpenses";
 import DatePicker from "@/components/forms/date-picker";
 import { Button } from "@/components/ui/button";
 import { formatCategoryExpenseMonth } from "@/lib/categoryExpenses";
+import { getCurrentMonth } from "@/lib/month";
 
 const CategoryExpensesChart = lazy(
   () => import("@/components/dashboard/CategoryExpensesChart"),
@@ -17,16 +18,8 @@ const currency = new Intl.NumberFormat("lt-LT", {
   currency: "EUR",
 });
 
-function currentMonth() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-
-  return `${year}-${month}`;
-}
-
 export default function Dashboard() {
-  const [month, setMonth] = useState(currentMonth);
+  const [month, setMonth] = useState(getCurrentMonth);
   const { summary, loading, error } = useMonthlySummary(month);
   const {
     data: categoryExpenses,
