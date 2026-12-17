@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react";
 
 const MOBILE_BREAKPOINT = 768;
-const QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`;
 
 function subscribe(callback: () => void) {
-  const mediaQuery = window.matchMedia(QUERY);
+  const mediaQuery = window.matchMedia(
+    `(max-width: ${MOBILE_BREAKPOINT - 1}px)`,
+  );
 
   mediaQuery.addEventListener("change", callback);
 
@@ -14,7 +15,7 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot() {
-  return window.matchMedia(QUERY).matches;
+  return window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`).matches;
 }
 
 function getServerSnapshot() {

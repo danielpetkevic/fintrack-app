@@ -54,7 +54,7 @@ export default function TransactionFilters({
         <div className="space-y-2">
           <Label htmlFor="type">Tipas</Label>
           <Select
-            value={filters.type || null}
+            value={filters.type || undefined}
             onValueChange={(value) =>
               update("type", typeof value === "string" ? value : "")
             }
@@ -72,7 +72,7 @@ export default function TransactionFilters({
         <div className="space-y-2">
           <Label htmlFor="category">Kategorija</Label>
           <Select
-            value={filters.category || null}
+            value={filters.category || undefined}
             onValueChange={(value) =>
               update("category", typeof value === "string" ? value : "")
             }

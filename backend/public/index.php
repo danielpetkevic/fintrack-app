@@ -20,7 +20,16 @@ $routes = [
     '/auth/logout' => '../api/auth/logout.php',
 
     '/kategorijos' => '../api/kategorijos/index.php',
+
     '/suvestine' => '../api/suvestine/index.php',
+
+    '/admin/naudotojai' => '../api/admin/naudotojai.php',
+    '/admin/naudotojo-busena' => '../api/admin/naudotojo_busena.php',
+
+    '/admin/kategorijos' => '../api/admin/kategorijos/index.php',
+    '/admin/kategorijos/store' => '../api/admin/kategorijos/store.php',
+    '/admin/kategorijos/update' => '../api/admin/kategorijos/update.php',
+    '/admin/kategorijos/status' => '../api/admin/kategorijos/status.php',
 ];
 
 if ($path === '/operacijos') {

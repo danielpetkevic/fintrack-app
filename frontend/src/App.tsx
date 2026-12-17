@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
-import {
-  Navigate,
-  Outlet,
-  Route,
-  Routes,
-  useNavigate,
-} from "react-router";
+import { Navigate, Outlet, Route, Routes, useNavigate } from "react-router";
 import AppLayout from "@/layouts/AppLayout";
 import Dashboard from "@/pages/Dashboard";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Transactions from "@/pages/Transactions";
+import Users from "@/pages/admin/Users";
+import Categories from "./pages/admin/Categories";
 
 type User = {
   id: number;
@@ -18,17 +14,6 @@ type User = {
   email: string;
   role: string;
 };
-
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <div className="space-y-3">
-      <h1 className="text-3xl font-bold">{title}</h1>
-      <p className="text-muted-foreground">
-        Šio puslapio funkcionalumas dar neįgyvendintas.
-      </p>
-    </div>
-  );
-}
 
 export default function App() {
   const navigate = useNavigate();
@@ -125,19 +110,9 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="transactions" element={<Transactions />} />
 
-        <Route
-          element={
-            isAdmin ? <Outlet /> : <Navigate to="/" replace />
-          }
-        >
-          <Route
-            path="users"
-            element={<PlaceholderPage title="Naudotojų valdymas" />}
-          />
-          <Route
-            path="categories"
-            element={<PlaceholderPage title="Kategorijų valdymas" />}
-          />
+        <Route element={isAdmin ? <Outlet /> : <Navigate to="/" replace />}>
+          <Route path="users" element={<Users />} />
+          <Route path="categories" element={<Categories />} />
         </Route>
       </Route>
 

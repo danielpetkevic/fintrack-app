@@ -6,8 +6,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import FormField from "@/components/forms/FormField";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -103,8 +103,7 @@ export default function TransactionForm({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="tipas">Operacijos tipas</Label>
+          <FormField htmlFor="tipas" label="Operacijos tipas">
             <Select
               value={form.tipas}
               onValueChange={(value) => {
@@ -126,12 +125,15 @@ export default function TransactionForm({
                 <SelectItem value="pajamos">Pajamos</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </FormField>
 
-          <div className="space-y-2">
-            <Label htmlFor="kategorija">Kategorija</Label>
+          <FormField htmlFor="kategorija" label="Kategorija">
             <Select
-              value={form.kategorijos_id ? String(form.kategorijos_id) : null}
+              value={
+                form.kategorijos_id
+                  ? String(form.kategorijos_id)
+                  : undefined
+              }
               onValueChange={(value) => {
                 if (typeof value !== "string") return;
                 setForm((current) => ({
@@ -152,10 +154,9 @@ export default function TransactionForm({
                 ))}
               </SelectContent>
             </Select>
-          </div>
+          </FormField>
 
-          <div className="space-y-2">
-            <Label htmlFor="suma">Suma (€)</Label>
+          <FormField htmlFor="suma" label="Suma (€)">
             <Input
               id="suma"
               type="number"
@@ -168,10 +169,13 @@ export default function TransactionForm({
               }
               required
             />
-          </div>
+          </FormField>
 
-          <div className="space-y-2">
-            <Label htmlFor="data">Data</Label>
+          <FormField
+            htmlFor="data"
+            label="Data"
+            error={dateError}
+          >
             <DatePicker
               id="data"
               value={form.data}
@@ -181,15 +185,9 @@ export default function TransactionForm({
               }}
               required
             />
-            {dateError && (
-              <p role="alert" className="text-sm text-destructive">
-                {dateError}
-              </p>
-            )}
-          </div>
+          </FormField>
 
-          <div className="space-y-2">
-            <Label htmlFor="aprasymas">Aprašymas</Label>
+          <FormField htmlFor="aprasymas" label="Aprašymas">
             <Input
               id="aprasymas"
               maxLength={255}
@@ -202,7 +200,7 @@ export default function TransactionForm({
               }
               placeholder="Operacijos aprašymas"
             />
-          </div>
+          </FormField>
 
           {error && (
             <p role="alert" className="text-sm text-destructive">

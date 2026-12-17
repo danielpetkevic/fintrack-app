@@ -1,0 +1,14 @@
+
+parameters:
+    level: 2
+
+    paths:
+        - backend/api
+        - backend/config
+        - backend/middleware
+        - backend/public
+        - backend/helpers
+
+    ignoreErrors:
+        -
+            message: '#^Variable \$pdo might not be defined\.$#'

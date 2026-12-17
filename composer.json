@@ -1,0 +1,18 @@
+{
+  "require-dev": {
+    "phpstan/phpstan": "^2.4",
+    "laravel/pint": "^1.32"
+  },
+  "scripts": {
+    "quality": [
+      "@php vendor/bin/phpstan analyse",
+      "@php vendor/bin/pint --test backend",
+      "npm --prefix frontend run lint",
+      "npm --prefix frontend run build"
+    ],
+    "quality:fix": [
+      "@php vendor/bin/pint backend",
+      "npm --prefix frontend run lint -- --fix"
+    ]
+  }
+}

@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
 import DeleteTransactionDialog from "@/components/transactions/DeleteTransactionDialog";
 import TransactionForm from "@/components/transactions/TransactionForm";
 import TransactionsTable from "@/components/transactions/TransactionsTable";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ManagementPageLayout from "@/components/shared/ManagementPageLayout";
 import useTransactions from "@/hooks/useTransactions";
 import {
   createTransaction,
@@ -97,66 +95,40 @@ export default function Transactions() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Finansinės operacijos</h1>
-          <p className="text-muted-foreground">
-            Tvarkykite savo pajamas ir išlaidas
-          </p>
-        </div>
-
-        <Button type="button" onClick={startCreate}>
-          <Plus className="size-4" />
-          Pridėti operaciją
-        </Button>
-      </div>
-
-      {message && (
-        <p role="status" className="text-sm text-foreground">
-          {message}
-        </p>
-      )}
-
-      {!formOpen && !deletingTransaction && actionError && (
-        <p role="alert" className="text-sm text-destructive">
-          {actionError}
-        </p>
-      )}
-
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Operacijų sąrašas</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <p>Kraunamos operacijos...</p>
-          ) : (
-            <>
-              <TransactionFilters
-                filters={filters}
-                categories={categories}
-                onChange={setFilters}
-              />
-              <TransactionsTable
-                transactions={transactions}
-                onEdit={startEdit}
-                onDelete={(transaction) => {
-                  setActionError("");
-                  setMessage("");
-                  setDeletingTransaction(transaction);
-                }}
-              />
-            </>
-          )}
-        </CardContent>
-      </Card>
+    <>
+      <ManagementPageLayout
+        title="Finansinės operacijos"
+        description="Tvarkykite savo pajamas ir išlaidas"
+        actionLabel="Pridėti operaciją"
+        listTitle="Operacijų sąrašas"
+        message={message}
+        error={error}
+        actionError={
+          !formOpen && !deletingTransaction ? actionError : undefined
+        }
+        onAction={startCreate}
+      >
+        {loading ? (
+          <p>Kraunamos operacijos...</p>
+        ) : (
+          <>
+            <TransactionFilters
+              filters={filters}
+              categories={categories}
+              onChange={setFilters}
+            />
+            <TransactionsTable
+              transactions={transactions}
+              onEdit={startEdit}
+              onDelete={(transaction) => {
+                setActionError("");
+                setMessage("");
+                setDeletingTransaction(transaction);
+              }}
+            />
+          </>
+        )}
+      </ManagementPageLayout>
 
       {formOpen && (
         <TransactionForm
@@ -184,6 +156,6 @@ export default function Transactions() {
         }}
         onConfirm={handleDelete}
       />
-    </div>
+    </>
   );
 }

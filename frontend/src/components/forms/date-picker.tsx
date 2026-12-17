@@ -28,8 +28,8 @@ type Props = {
 const months = [
   "Sausis",
   "Vasaris",
-  "Balandis",
   "Kovas",
+  "Balandis",
   "Gegužė",
   "Birželis",
   "Liepa",
@@ -98,25 +98,23 @@ export default function DatePicker({
   return (
     <div className="grid gap-2">
       <Popover open={open} onOpenChange={handleOpenChange}>
-        <PopoverTrigger
-          render={
-            <Button
-              id={id}
-              type="button"
-              variant="outline"
-              disabled={disabled}
-              aria-required={required}
-              className={cn(
-                "w-full justify-start text-left font-normal",
-                !selectedDate && "text-muted-foreground",
-                className,
-              )}
-            >
-              <CalendarIcon className="mr-2 size-4" />
-              {displayValue}
-            </Button>
-          }
-        />
+        <PopoverTrigger asChild>
+          <Button
+            id={id}
+            type="button"
+            variant="outline"
+            disabled={disabled}
+            aria-required={required}
+            className={cn(
+              "w-full justify-start text-left font-normal",
+              !selectedDate && "text-muted-foreground",
+              className,
+            )}
+          >
+            <CalendarIcon className="mr-2 size-4" />
+            {displayValue}
+          </Button>
+        </PopoverTrigger>
 
         <PopoverContent className="w-auto p-3" align="start">
           {onlyMonthAndYear ? (
