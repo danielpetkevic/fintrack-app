@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -14,23 +15,29 @@ import {
   updateUserStatus,
   type AdminUser,
 } from "@/services/adminUsers";
+import { getErrorMessage, showErrorToast } from "@/lib/notifications";
 
 export default function Users() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
     getAdminUsers()
       .then((data) => {
-        if (!cancelled) setUsers(data);
+        if (!cancelled) {
+          setUsers(data);
+          setError("");
+        }
       })
-      .catch((err: Error) => {
-        if (!cancelled) setError(err.message);
+      .catch((caughtError: unknown) => {
+        if (!cancelled) {
+          setError(getErrorMessage(caughtError, "Nepavyko gauti naudotojų."));
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -39,17 +46,15 @@ export default function Users() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loadAttempt]);
 
   async function toggleStatus(user: AdminUser) {
     const nextStatus = !user.aktyvus;
 
     setBusyId(user.id);
-    setError("");
-    setMessage("");
 
     try {
-      await updateUserStatus(user.id, nextStatus);
+      const result = await updateUserStatus(user.id, nextStatus);
 
       setUsers((current) =>
         current.map((item) =>
@@ -57,20 +62,21 @@ export default function Users() {
         ),
       );
 
-      setMessage(
-        nextStatus
-          ? "Paskyra sėkmingai aktyvuota."
-          : "Paskyra sėkmingai užblokuota.",
-      );
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Nepavyko pakeisti paskyros būsenos.",
+      toast.success(result.message);
+    } catch (caughtError) {
+      showErrorToast(
+        caughtError,
+        "Nepavyko pakeisti paskyros būsenos.",
       );
     } finally {
       setBusyId(null);
     }
+  }
+
+  function retryLoading() {
+    setError("");
+    setLoading(true);
+    setLoadAttempt((attempt) => attempt + 1);
   }
 
   return (
@@ -83,15 +89,12 @@ export default function Users() {
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-
-      {message && (
-        <p role="status" className="text-sm">
-          {message}
-        </p>
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>{error}</p>
+          <Button type="button" variant="outline" size="sm" onClick={retryLoading}>
+            Bandyti dar kartą
+          </Button>
+        </div>
       )}
 
       {loading ? (

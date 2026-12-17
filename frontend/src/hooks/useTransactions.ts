@@ -8,25 +8,30 @@ import type {
   TransactionCategory,
   TransactionFiltersValue,
 } from "@/types/transaction";
+import { getErrorMessage } from "@/lib/notifications";
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Nepavyko gauti duomenų.";
+  return getErrorMessage(error, "Nepavyko gauti duomenų.");
 }
 
 export default function useTransactions(filters: TransactionFiltersValue) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<TransactionCategory[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [transactionsError, setTransactionsError] = useState("");
+  const [categoriesError, setCategoriesError] = useState("");
 
   const refresh = useCallback(async () => {
+    setLoading(true);
+
     try {
       const nextTransactions = await getTransactions(filters);
 
       setTransactions(nextTransactions);
-      setError("");
+      setTransactionsError("");
     } catch (caughtError) {
-      setError(errorMessage(caughtError));
+      setTransactionsError(errorMessage(caughtError));
+      throw caughtError;
     } finally {
       setLoading(false);
     }
@@ -42,10 +47,10 @@ export default function useTransactions(filters: TransactionFiltersValue) {
         if (cancelled) return;
 
         setTransactions(nextTransactions);
-        setError("");
+        setTransactionsError("");
       } catch (caughtError) {
         if (!cancelled) {
-          setError(errorMessage(caughtError));
+          setTransactionsError(errorMessage(caughtError));
         }
       } finally {
         if (!cancelled) {
@@ -70,10 +75,11 @@ export default function useTransactions(filters: TransactionFiltersValue) {
 
         if (!cancelled) {
           setCategories(nextCategories);
+          setCategoriesError("");
         }
       } catch (caughtError) {
         if (!cancelled) {
-          setError(errorMessage(caughtError));
+          setCategoriesError(errorMessage(caughtError));
         }
       }
     }
@@ -85,5 +91,27 @@ export default function useTransactions(filters: TransactionFiltersValue) {
     };
   }, []);
 
-  return { transactions, categories, loading, error, refresh };
+  const retry = useCallback(async () => {
+    await Promise.all([
+      refresh(),
+      getTransactionCategories()
+        .then((nextCategories) => {
+          setCategories(nextCategories);
+          setCategoriesError("");
+        })
+        .catch((caughtError) => {
+          setCategoriesError(errorMessage(caughtError));
+          throw caughtError;
+        }),
+    ]);
+  }, [refresh]);
+
+  return {
+    transactions,
+    categories,
+    loading,
+    error: transactionsError || categoriesError,
+    refresh,
+    retry,
+  };
 }

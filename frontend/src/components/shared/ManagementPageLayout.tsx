@@ -8,9 +8,9 @@ type Props = {
   description: string;
   actionLabel: string;
   listTitle: string;
-  message?: string;
   error?: string;
   actionError?: string;
+  onRetry?: () => void;
   onAction: () => void;
   children: ReactNode;
 };
@@ -20,9 +20,9 @@ export default function ManagementPageLayout({
   description,
   actionLabel,
   listTitle,
-  message,
   error,
   actionError,
+  onRetry,
   onAction,
   children,
 }: Props) {
@@ -40,16 +40,15 @@ export default function ManagementPageLayout({
         </Button>
       </div>
 
-      {message && (
-        <p role="status" className="text-sm text-foreground">
-          {message}
-        </p>
-      )}
-
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>{error}</p>
+          {onRetry && (
+            <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+              Bandyti dar kartą
+            </Button>
+          )}
+        </div>
       )}
 
       {actionError && (

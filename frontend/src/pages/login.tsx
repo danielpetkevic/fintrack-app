@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { getErrorMessage } from "@/lib/notifications";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -54,7 +55,12 @@ export default function Login({ onLogin, onRegisterClick }: Props) {
 
       onLogin(data.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nenumatyta klaida");
+      setError(
+        getErrorMessage(
+          err,
+          "Nepavyko prisijungti. Patikrinkite duomenis ir bandykite dar kartą.",
+        ),
+      );
     } finally {
       setLoading(false);
     }

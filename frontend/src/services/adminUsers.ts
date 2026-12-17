@@ -6,6 +6,10 @@ export type AdminUser = {
   aktyvus: number | boolean;
 };
 
+type MessageResponse = {
+  message: string;
+};
+
 export async function getAdminUsers(): Promise<AdminUser[]> {
   const response = await fetch("/api/admin/naudotojai", {
     credentials: "same-origin",
@@ -23,7 +27,7 @@ export async function getAdminUsers(): Promise<AdminUser[]> {
 export async function updateUserStatus(
   id: number,
   active: boolean,
-): Promise<void> {
+): Promise<MessageResponse> {
   const response = await fetch("/api/admin/naudotojo-busena", {
     method: "PATCH",
     credentials: "same-origin",
@@ -41,4 +45,13 @@ export async function updateUserStatus(
   if (!response.ok) {
     throw new Error(data.message ?? "Nepavyko pakeisti būsenos.");
   }
+
+  return {
+    message:
+      typeof data.message === "string"
+        ? data.message
+        : active
+          ? "Paskyra aktyvuota."
+          : "Paskyra užblokuota.",
+  };
 }

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getErrorMessage } from "@/lib/notifications";
 
 type User = {
   id: number;
@@ -62,9 +64,10 @@ export default function Register({ onRegister, onLoginClick }: Props) {
         throw new Error(data.message ?? "Registracija nepavyko");
       }
 
+      toast.success(data.message ?? "Registracija sėkminga.");
       onRegister(data.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nenumatyta klaida");
+      setError(getErrorMessage(err, "Nepavyko užregistruoti paskyros."));
     } finally {
       setLoading(false);
     }
@@ -134,7 +137,7 @@ export default function Register({ onRegister, onLoginClick }: Props) {
             )}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating account..." : "Register"}
+              {loading ? "Kuriama paskyra..." : "Registruotis"}
             </Button>
 
             <p className="text-center text-sm text-muted-foreground">

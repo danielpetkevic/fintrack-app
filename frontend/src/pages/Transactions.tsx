@@ -16,16 +16,14 @@ import {
   type TransactionPayload,
 } from "@/types/transaction";
 import TransactionFilters from "@/components/transactions/TransactionFilters";
-
-function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
-}
+import { toast } from "sonner";
+import { getErrorMessage, showErrorToast } from "@/lib/notifications";
 
 export default function Transactions() {
   const [filters, setFilters] = useState<TransactionFiltersValue>({
     ...emptyFilters,
   });
-  const { transactions, categories, loading, error, refresh } =
+  const { transactions, categories, loading, error, refresh, retry } =
     useTransactions(filters);
   const [formOpen, setFormOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] =
@@ -35,41 +33,49 @@ export default function Transactions() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState("");
-  const [message, setMessage] = useState("");
 
   function startCreate() {
     setEditingTransaction(null);
     setActionError("");
-    setMessage("");
     setFormOpen(true);
   }
 
   function startEdit(transaction: Transaction) {
     setEditingTransaction(transaction);
     setActionError("");
-    setMessage("");
     setFormOpen(true);
   }
 
   async function handleSubmit(payload: TransactionPayload) {
     setSaving(true);
     setActionError("");
-    setMessage("");
 
+    let succeeded = false;
     try {
       const result = editingTransaction
         ? await updateTransaction(editingTransaction.id, payload)
         : await createTransaction(payload);
 
       setFormOpen(false);
-      setMessage(result.message);
-      await refresh();
+      toast.success(result.message);
+      succeeded = true;
     } catch (caughtError) {
       setActionError(
-        errorMessage(caughtError, "Nepavyko išsaugoti operacijos."),
+        getErrorMessage(caughtError, "Nepavyko išsaugoti operacijos."),
       );
     } finally {
       setSaving(false);
+    }
+
+    if (succeeded) {
+      try {
+        await refresh();
+      } catch (caughtError) {
+        showErrorToast(
+          caughtError,
+          "Nepavyko atnaujinti operacijų sąrašo.",
+        );
+      }
     }
   }
 
@@ -78,20 +84,37 @@ export default function Transactions() {
 
     setDeleting(true);
     setActionError("");
-    setMessage("");
 
+    let succeeded = false;
     try {
       const result = await deleteTransaction(deletingTransaction.id);
       setDeletingTransaction(null);
-      setMessage(result.message);
-      await refresh();
+      toast.success(result.message);
+      succeeded = true;
     } catch (caughtError) {
       setActionError(
-        errorMessage(caughtError, "Nepavyko ištrinti operacijos."),
+        getErrorMessage(caughtError, "Nepavyko ištrinti operacijos."),
       );
     } finally {
       setDeleting(false);
     }
+
+    if (succeeded) {
+      try {
+        await refresh();
+      } catch (caughtError) {
+        showErrorToast(
+          caughtError,
+          "Nepavyko atnaujinti operacijų sąrašo.",
+        );
+      }
+    }
+  }
+
+  function retryTransactions() {
+    void retry().catch((caughtError: unknown) =>
+      showErrorToast(caughtError, "Nepavyko atnaujinti operacijų sąrašo."),
+    );
   }
 
   return (
@@ -101,8 +124,8 @@ export default function Transactions() {
         description="Tvarkykite savo pajamas ir išlaidas"
         actionLabel="Pridėti operaciją"
         listTitle="Operacijų sąrašas"
-        message={message}
         error={error}
+        onRetry={retryTransactions}
         actionError={
           !formOpen && !deletingTransaction ? actionError : undefined
         }
@@ -122,7 +145,6 @@ export default function Transactions() {
               onEdit={startEdit}
               onDelete={(transaction) => {
                 setActionError("");
-                setMessage("");
                 setDeletingTransaction(transaction);
               }}
             />

@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useNavigate } from "react-router";
+import { toast } from "sonner";
 import AppLayout from "@/layouts/AppLayout";
 import Dashboard from "@/pages/Dashboard";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Transactions from "@/pages/Transactions";
+import Budgets from "@/pages/Budgets";
 import Users from "@/pages/admin/Users";
 import Categories from "./pages/admin/Categories";
+import { showErrorToast } from "@/lib/notifications";
 
 type User = {
   id: number;
@@ -19,31 +22,47 @@ export default function App() {
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const authErrorNotified = useRef(false);
 
   useEffect(() => {
     fetch("/api/auth/me", {
       credentials: "same-origin",
     })
       .then(async (response) => {
-        if (!response.ok) return null;
+        if (response.status === 401) return null;
 
         const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.message ?? "Nepavyko patikrinti prisijungimo būsenos.",
+          );
+        }
+
         return data.user as User;
       })
       .then(setUser)
-      .catch(() => setUser(null))
+      .catch((error: unknown) => {
+        setUser(null);
+
+        if (!authErrorNotified.current) {
+          authErrorNotified.current = true;
+          showErrorToast(error, "Nepavyko patikrinti prisijungimo būsenos.");
+        }
+      })
       .finally(() => setLoading(false));
   }, []);
 
   function handleAuthentication(authenticatedUser: User) {
     setUser(authenticatedUser);
-    setError("");
     navigate("/", { replace: true });
   }
 
   async function logout() {
-    setError("");
+    if (loggingOut) return;
+
+    setLoggingOut(true);
 
     try {
       const response = await fetch("/api/auth/logout", {
@@ -55,10 +74,13 @@ export default function App() {
         throw new Error("Nepavyko atsijungti.");
       }
 
+      toast.success("Sėkmingai atsijungėte.");
       setUser(null);
       navigate("/login", { replace: true });
-    } catch {
-      setError("Nepavyko atsijungti. Bandykite dar kartą.");
+    } catch (error) {
+      showErrorToast(error, "Nepavyko atsijungti. Bandykite dar kartą.");
+    } finally {
+      setLoggingOut(false);
     }
   }
 
@@ -101,14 +123,19 @@ export default function App() {
         path="/"
         element={
           user ? (
-            <AppLayout user={user} error={error} onLogout={logout} />
+            <AppLayout user={user} loggingOut={loggingOut} onLogout={logout} />
           ) : (
             <Navigate to="/login" replace />
           )
         }
       >
-        <Route index element={<Dashboard />} />
-        <Route path="transactions" element={<Transactions />} />
+        <Route
+          element={isAdmin ? <Navigate to="/users" replace /> : <Outlet />}
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="transactions" element={<Transactions />} />
+          <Route path="budgets" element={<Budgets />} />
+        </Route>
 
         <Route element={isAdmin ? <Outlet /> : <Navigate to="/" replace />}>
           <Route path="users" element={<Users />} />

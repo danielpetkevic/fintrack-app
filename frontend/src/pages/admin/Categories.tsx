@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import CategoriesTable from "@/components/categories/CategoriesTable";
 import CategoryForm from "@/components/categories/CategoryForm";
 import CategoryStatusDialog from "@/components/categories/CategoryStatusDialog";
@@ -12,10 +13,7 @@ import {
 } from "@/services/categories";
 
 import type { Category, CategoryPayload } from "@/types/category";
-
-function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
-}
+import { getErrorMessage, showErrorToast } from "@/lib/notifications";
 
 export default function Categories() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -30,7 +28,6 @@ export default function Categories() {
   const [changingStatus, setChangingStatus] = useState(false);
 
   const [actionError, setActionError] = useState("");
-  const [message, setMessage] = useState("");
 
   const refresh = useCallback(async () => {
     const data = await getCategories();
@@ -51,7 +48,7 @@ export default function Categories() {
         }
       } catch (caughtError) {
         if (!cancelled) {
-          setError(errorMessage(caughtError, "Nepavyko gauti kategorijų."));
+          setError(getErrorMessage(caughtError, "Nepavyko gauti kategorijų."));
         }
       } finally {
         if (!cancelled) {
@@ -70,27 +67,23 @@ export default function Categories() {
   function startCreate() {
     setEditingCategory(null);
     setActionError("");
-    setMessage("");
     setFormOpen(true);
   }
 
   function startEdit(category: Category) {
     setEditingCategory(category);
     setActionError("");
-    setMessage("");
     setFormOpen(true);
   }
 
   function startStatusChange(category: Category) {
     setStatusCategory(category);
     setActionError("");
-    setMessage("");
   }
 
   async function handleSubmit(payload: CategoryPayload) {
     setSaving(true);
     setActionError("");
-    setMessage("");
 
     try {
       const result = editingCategory
@@ -99,16 +92,21 @@ export default function Categories() {
 
       setFormOpen(false);
       setEditingCategory(null);
-      setMessage(result.message);
+      toast.success(result.message);
 
       try {
         await refresh();
       } catch (caughtError) {
-        setError(errorMessage(caughtError, "Nepavyko atnaujinti sąrašo."));
+        const message = getErrorMessage(
+          caughtError,
+          "Nepavyko atnaujinti kategorijų sąrašo.",
+        );
+        setError(message);
+        showErrorToast(caughtError, message);
       }
     } catch (caughtError) {
       setActionError(
-        errorMessage(caughtError, "Nepavyko išsaugoti kategorijos."),
+        getErrorMessage(caughtError, "Nepavyko išsaugoti kategorijos."),
       );
     } finally {
       setSaving(false);
@@ -120,7 +118,6 @@ export default function Categories() {
 
     setChangingStatus(true);
     setActionError("");
-    setMessage("");
 
     try {
       const nextStatus = !statusCategory.aktyvi;
@@ -128,20 +125,37 @@ export default function Categories() {
       const result = await updateCategoryStatus(statusCategory.id, nextStatus);
 
       setStatusCategory(null);
-      setMessage(result.message);
+      toast.success(result.message);
 
       try {
         await refresh();
       } catch (caughtError) {
-        setError(errorMessage(caughtError, "Nepavyko atnaujinti sąrašo."));
+        const message = getErrorMessage(
+          caughtError,
+          "Nepavyko atnaujinti kategorijų sąrašo.",
+        );
+        setError(message);
+        showErrorToast(caughtError, message);
       }
     } catch (caughtError) {
       setActionError(
-        errorMessage(caughtError, "Nepavyko pakeisti kategorijos būsenos."),
+        getErrorMessage(
+          caughtError,
+          "Nepavyko pakeisti kategorijos būsenos.",
+        ),
       );
     } finally {
       setChangingStatus(false);
     }
+  }
+
+  function retryCategories() {
+    void refresh().catch((caughtError: unknown) =>
+      showErrorToast(
+        caughtError,
+        "Nepavyko atnaujinti kategorijų sąrašo.",
+      ),
+    );
   }
 
   return (
@@ -151,8 +165,8 @@ export default function Categories() {
         description="Tvarkykite pajamų ir išlaidų kategorijas"
         actionLabel="Pridėti kategoriją"
         listTitle="Kategorijų sąrašas"
-        message={message}
         error={error}
+        onRetry={retryCategories}
         actionError={
           !formOpen && !statusCategory ? actionError : undefined
         }

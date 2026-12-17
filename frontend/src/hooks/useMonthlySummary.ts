@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getMonthlySummary } from "@/services/summary";
 import type { MonthlySummary } from "@/types/summary";
+import { getErrorMessage } from "@/lib/notifications";
 
 export default function useMonthlySummary(month: string) {
   const [summary, setSummary] = useState<MonthlySummary | null>(null);
@@ -19,9 +20,7 @@ export default function useMonthlySummary(month: string) {
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
 
-        setError(
-          err instanceof Error ? err.message : "Nepavyko gauti duomenų.",
-        );
+        setError(getErrorMessage(err, "Nepavyko gauti duomenų."));
       })
       .finally(() => {
         if (!controller.signal.aborted) {

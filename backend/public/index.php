@@ -22,6 +22,7 @@ $routes = [
     '/kategorijos' => '../api/kategorijos/index.php',
 
     '/suvestine' => '../api/suvestine/index.php',
+    '/suvestine/kategoriju-islaidos' => '../api/suvestine/kategoriju_islaidos.php',
 
     '/admin/naudotojai' => '../api/admin/naudotojai.php',
     '/admin/naudotojo-busena' => '../api/admin/naudotojo_busena.php',
@@ -31,6 +32,35 @@ $routes = [
     '/admin/kategorijos/update' => '../api/admin/kategorijos/update.php',
     '/admin/kategorijos/status' => '../api/admin/kategorijos/status.php',
 ];
+
+$budgetRoutes = [
+    '/biudzetai' => [
+        'GET' => '../api/biudzetai/index.php',
+        'POST' => '../api/biudzetai/store.php',
+    ],
+    '/biudzetai/update' => [
+        'PUT' => '../api/biudzetai/update.php',
+    ],
+    '/biudzetai/delete' => [
+        'DELETE' => '../api/biudzetai/delete.php',
+    ],
+    '/biudzetai/planas' => [
+        'GET' => '../api/biudzetai/planas.php',
+        'PUT' => '../api/biudzetai/planas.php',
+    ],
+];
+
+if (isset($budgetRoutes[$path])) {
+    $method = $_SERVER['REQUEST_METHOD'];
+
+    if (!isset($budgetRoutes[$path][$method])) {
+        header('Allow: ' . implode(', ', array_keys($budgetRoutes[$path])));
+        jsonError(405, 'Metodas neleidžiamas.');
+    }
+
+    require __DIR__ . '/' . $budgetRoutes[$path][$method];
+    exit;
+}
 
 if ($path === '/operacijos') {
     $operationRoutes = [
